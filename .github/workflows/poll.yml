@@ -1,0 +1,33 @@
+name: poll
+
+on:
+  schedule:
+    - cron: "40 16 * * *"   # afternoon window
+    - cron: "40 22 * * *"   # evening window
+  workflow_dispatch:
+
+concurrency:
+  group: poll
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests cryptography
+      - name: poll
+        env:
+          SOURCE_CONFIG: ${{ secrets.SOURCE_CONFIG }}
+          LOG_KEY: ${{ secrets.LOG_KEY }}
+        run: |
+          git config user.name "pulse-log"
+          git config user.email "pulse-log@users.noreply.github.com"
+          python poll.py
